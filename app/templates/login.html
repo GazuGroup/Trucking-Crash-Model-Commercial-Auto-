@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block content %}
+<section class="login-card card">
+  <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="44" height="44">
+  <h1>Trucking Crash Risk</h1>
+  <p class="muted">{{ org_name }} · carrier safety screening</p>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username
+      <input name="username" value="{{ username }}" autocomplete="username" required autofocus>
+    </label>
+    <label>Password
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button type="submit" class="button primary block">Sign in</button>
+  </form>
+  <p class="muted small">Accounts are created by your administrator.</p>
+</section>
+{% endblock %}

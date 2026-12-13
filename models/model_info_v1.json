@@ -1,0 +1,20 @@
+{
+    "model_name": "Trucking Crash Risk V1",
+    "model_type": "XGBoost",
+    "features": [
+        "inspections_2024",
+        "vehicle_inspections",
+        "driver_inspections",
+        "vehicle_violations",
+        "driver_violations",
+        "vehicle_oos_rate",
+        "driver_oos_rate",
+        "crashes_2024",
+        "vehicle_oos_missing",
+        "driver_oos_missing"
+    ],
+    "prediction_target": "Recorded crash in 2025",
+    "threshold": 0.25,
+    "test_roc_auc": 0.7712,
+    "status": "Experimental - not calibrated"
+}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ job.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a href="{{ url_for('screening.index') }}" class="small">&larr; Screen a list</a>
+    <h1 style="margin-top:.35rem">{{ job.name }}</h1>
+    <p class="muted small">Scored {{ job.created_at | when }}{% if job.user_id != current_user.id %} by {{ job.user.username }}{% endif %} · review threshold {{ threshold | pct(0) }}</p>
+  </div>
+  <a href="{{ url_for('screening.export', job_id=job.id) }}" class="button primary">Export CSV</a>
+</div>
+
+<section class="card validation-line">
+  <span class="stat"><strong>{{ '{:,}'.format(job.total_rows) }}</strong> rows</span>
+  <span class="stat ok"><strong>{{ '{:,}'.format(job.scored_rows) }}</strong> scored</span>
+  {% if job.not_scored_rows %}<span class="stat warn"><strong>{{ '{:,}'.format(job.not_scored_rows) }}</strong> not scored</span>{% endif %}
+  {% if job.duplicate_rows %}<span class="stat warn"><strong>{{ '{:,}'.format(job.duplicate_rows) }}</strong> duplicates</span>{% endif %}
+  {% if job.invalid_rows %}<span class="stat warn"><strong>{{ '{:,}'.format(job.invalid_rows) }}</strong> invalid</span>{% endif %}
+  {% if job.issue_rows %}
+  <span class="actions"><a href="{{ url_for('screening.issues', job_id=job.id) }}" class="button small">Download issues</a></span>
+  {% endif %}
+</section>
+
+{% if summary.total %}
+<section class="card">
+  <div class="summary-strip">
+    <div class="metric">
+      <div class="label">Carriers scored</div>
+      <div class="value">{{ '{:,}'.format(summary.total) }}</div>
+    </div>
+    <div class="metric {{ 'alert' if summary.flagged }}">
+      <div class="label">Flagged for review</div>
+      <div class="value">{{ '{:,}'.format(summary.flagged) }} <small>{{ summary.flagged_share | pct }}</small></div>
+    </div>
+    <div>
+      <div class="metric"><div class="label">By risk category <span class="muted">(click to filter)</span></div></div>
+      <div class="stack" role="group" aria-label="Carriers by risk category">
+        {% for c in summary.categories if c.count %}
+        <button type="button" class="bg-{{ c.name | lower | replace(' ', '-') }}" style="flex: {{ c.count }}"
+                data-category="{{ c.name }}" title="{{ c.name }}: {{ '{:,}'.format(c.count) }} ({{ c.share | pct }})"></button>
+        {% endfor %}
+      </div>
+      <div class="stack-legend">
+        {% for c in summary.categories %}
+        <button type="button" data-category="{{ c.name }}"><span class="swatch bg-{{ c.name | lower | replace(' ', '-') }}"></span>{{ c.name }} {{ '{:,}'.format(c.count) }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="results"
+         data-rows-url="{{ url_for('screening.rows', job_id=job.id) }}"
+         data-panel-url="{{ url_for('lookup.panel', dot_id=0) }}">
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Search USDOT or carrier name" aria-label="Search">
+    <select id="category-filter" aria-label="Risk category">
+      <option value="">All categories</option>
+      {% for c in summary.categories %}<option value="{{ c.name }}">{{ c.name }}</option>{% endfor %}
+    </select>
+    <select id="alert-filter" aria-label="Review alert">
+      <option value="">Alert: any</option>
+      <option value="yes">Review alert only</option>
+      <option value="no">No alert only</option>
+    </select>
+    <button type="button" class="button" id="clear-filters">Clear</button>
+  </div>
+  <div class="table-wrap">
+    <table class="table" id="results-table">
+      <thead>
+        <tr>
+          <th><button type="button" data-sort="dot_id">USDOT</button></th>
+          <th><button type="button" data-sort="legal_name">Carrier</button></th>
+          <th><button type="button" data-sort="phy_state">State</button></th>
+          <th class="num"><button type="button" data-sort="probability" data-dir="desc">Estimated chance</button></th>
+          <th>Category</th>
+          <th>Review alert</th>
+          <th>Top driver</th>
+          <th class="num"><button type="button" data-sort="crashes_2026_ytd">2026 crashes so far</button></th>
+        </tr>
+      </thead>
+      <tbody><tr><td colspan="8" class="table-empty">Loading…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="table-foot">
+    <span id="result-count"></span>
+    <div class="pager">
+      <select id="per-page" aria-label="Rows per page">
+        <option value="25">25 per page</option>
+        <option value="50">50 per page</option>
+        <option value="100">100 per page</option>
+      </select>
+      <button type="button" class="button small" id="prev-page">Previous</button>
+      <span id="page-info"></span>
+      <button type="button" class="button small" id="next-page">Next</button>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="card empty-state">
+  <h2>No carriers could be scored</h2>
+  <p class="muted">None of the USDOT numbers in this list are in the 2025 inspected cohort. Download the issues file to see why.</p>
+</section>
+{% endif %}
+
+<aside id="carrier-drawer" class="drawer" aria-label="Carrier details" hidden>
+  <div class="drawer-head">
+    <h2>Carrier details</h2>
+    <button type="button" class="icon-button" data-close-drawer aria-label="Close">&times;</button>
+  </div>
+  <div class="drawer-body" id="carrier-drawer-body"></div>
+</aside>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/screening.js') }}"></script>{% endblock %}

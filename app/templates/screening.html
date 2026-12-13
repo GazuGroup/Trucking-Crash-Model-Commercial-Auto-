@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Screen a list{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Screen a list</h1>
+    <p class="muted">Upload a CSV or paste USDOT numbers to score a whole book or a batch of submissions at once.</p>
+  </div>
+</div>
+<div class="upload-grid">
+  <section class="card">
+    <form method="post" enctype="multipart/form-data" data-busy id="screen-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="dropzone" id="dropzone">
+        <input type="file" name="file" accept=".csv,.txt,text/csv" id="file-input">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <strong>Drop a CSV file here, or click to choose one</strong>
+        <span class="muted small">Needs a USDOT column; other columns are kept in the export. Up to {{ '{:,}'.format(max_rows) }} rows, 50 MB.</span>
+      </label>
+      <div class="file-chosen" id="file-chosen" hidden>
+        <span><strong id="file-name"></strong> <span class="muted small" id="file-size"></span></span>
+        <button type="button" class="icon-button" id="file-clear" aria-label="Remove file">&times;</button>
+      </div>
+
+      <div class="or">or paste USDOT numbers</div>
+      <textarea name="dots" id="dots" placeholder="2909719&#10;299073, 2412786&#10;..." aria-label="USDOT numbers">{{ pasted or '' }}</textarea>
+
+      <div class="form-actions">
+        <a href="{{ url_for('screening.template') }}" class="small">Download CSV template</a>
+        <span>
+          <span class="busy-note">Scoring… large lists take a few seconds.</span>
+          <button type="submit" class="button primary">Score carriers</button>
+        </span>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Your recent lists</h2></div>
+    {% if recent %}
+    <ul class="recent">
+      {% for job in recent %}
+      <li>
+        <a href="{{ url_for('screening.job', job_id=job.id) }}">
+          <span class="recent-name" title="{{ job.name }}">{{ job.name }}</span>
+          <span class="muted small" style="white-space:nowrap">{{ '{:,}'.format(job.scored_rows) }} scored · {{ job.created_at.strftime('%b %d') }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted small">Lists you score appear here so you can reopen or re-export them.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/upload.js') }}"></script>{% endblock %}

@@ -1,0 +1,38 @@
+<p class="lead">Given a carrier's 2025 FMCSA inspection and crash history, the model estimates the chance of at least one
+  <strong>recorded</strong> crash in calendar year 2026.</p>
+
+<h3>What it is</h3>
+<ul>
+  <li>XGBoost classifier (V1) using 10 inputs: inspection counts, violations, out-of-service rates and prior-year crashes.</li>
+  <li>Trained on 2024 records to predict 2025 crashes, then applied unchanged to 2025 records to predict 2026.</li>
+  <li>Covers the 422,208 carriers with at least one 2025 inspection. Carriers without one are not scored.</li>
+</ul>
+
+<h3>How it has performed</h3>
+<p>Against 2026 crashes recorded through {{ crashes_through.strftime('%b %d, %Y') }} (provisional, not a full year),
+  ROC-AUC was 0.778. Carriers in the Very High band had a 66.9% recorded-crash rate, against 3.4% for Very Low.</p>
+<table class="table compact">
+  <thead><tr><th>Estimated chance</th><th>Category</th><th class="num">Observed 2026 YTD crash rate</th></tr></thead>
+  <tbody>
+    <tr><td>0–5%</td><td><span class="chip chip-very-low">Very Low</span></td><td class="num">3.35%</td></tr>
+    <tr><td>5–10%</td><td><span class="chip chip-low">Low</span></td><td class="num">5.51%</td></tr>
+    <tr><td>10–25%</td><td><span class="chip chip-moderate">Moderate</span></td><td class="num">12.34%</td></tr>
+    <tr><td>25–50%</td><td><span class="chip chip-high">High</span></td><td class="num">28.54%</td></tr>
+    <tr><td>50–100%</td><td><span class="chip chip-very-high">Very High</span></td><td class="num">66.90%</td></tr>
+  </tbody>
+</table>
+
+<h3>How to read a result</h3>
+<ul>
+  <li><strong>Review alert</strong> means the estimate is at or above the {{ threshold | pct(0) }} review threshold. It is a prompt for
+    manual review, not an acceptance, declination or pricing decision.</li>
+  <li><strong>Drivers</strong> show which inputs pushed this carrier's estimate up or down. They explain the model, not the cause of any crash.</li>
+  <li>"No eligible vehicle inspection" means no inspection qualified for an out-of-service rate. It does not mean the carrier passed one.</li>
+</ul>
+
+<h3>What it cannot tell you</h3>
+<ul>
+  <li>Claim frequency, severity, loss cost, premium or fault.</li>
+  <li>Risk per truck or per mile. Larger, busier fleets are more likely to have any crash at all.</li>
+  <li>Confirmed safety for carriers with no recorded crash. Records can be late, revised or missing a USDOT number.</li>
+</ul>

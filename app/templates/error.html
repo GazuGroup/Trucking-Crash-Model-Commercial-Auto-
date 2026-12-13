@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<section class="empty-state">
+  {% if code == 403 %}
+  <h1>Administrators only</h1>
+  <p class="muted">Your account does not have access to this page.</p>
+  {% elif code == 413 %}
+  <h1>File too large</h1>
+  <p class="muted">Uploads are limited to 50 MB. Split the list or remove extra columns.</p>
+  {% else %}
+  <h1>Page not found</h1>
+  <p class="muted">The page or list you asked for does not exist, or belongs to another user.</p>
+  {% endif %}
+  <a class="button" href="{{ url_for('lookup.index') }}">Back to carrier lookup</a>
+</section>
+{% endblock %}

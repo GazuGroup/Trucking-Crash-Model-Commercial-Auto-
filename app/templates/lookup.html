@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{% if detail %}USDOT {{ detail.dot_id }}{% else %}Carrier lookup{% endif %}{% endblock %}
+{% block content %}
+{% if not query %}
+<section class="search-hero">
+  <h1>Look up a carrier</h1>
+  <p class="muted">Enter a USDOT number to see the estimated chance of a recorded crash in 2026, what drove it, and the carrier's 2025 safety record.</p>
+  <form method="get" class="search-bar" role="search">
+    <input name="dot" inputmode="numeric" placeholder="USDOT number, e.g. 2909719" aria-label="USDOT number" autofocus required>
+    <button type="submit" class="button primary">Look up</button>
+  </form>
+  <p class="examples">Examples:
+    <a href="{{ url_for('lookup.index', dot=299073) }}">299073</a>
+    <a href="{{ url_for('lookup.index', dot=2909719) }}">2909719</a>
+    <a href="{{ url_for('lookup.index', dot=1000004) }}">1000004</a> <span>(not scored)</span>
+  </p>
+</section>
+{% else %}
+<div class="lookup-top">
+  <form method="get" class="search-compact" role="search">
+    <input name="dot" value="{{ query }}" inputmode="numeric" placeholder="USDOT number" aria-label="USDOT number" required>
+    <button type="submit" class="button primary">Look up</button>
+  </form>
+  <a href="{{ url_for('lookup.index') }}" class="muted small">New search</a>
+</div>
+{% if error %}
+<section class="card empty-state">
+  <h2>No result</h2>
+  <p class="muted">{{ error }}</p>
+</section>
+{% else %}
+{% include "_carrier_detail.html" %}
+{% endif %}
+{% endif %}
+{% endblock %}

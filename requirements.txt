@@ -1,0 +1,14 @@
+flask>=3.1
+flask-login>=0.6
+flask-sqlalchemy>=3.1
+flask-wtf>=1.2
+python-dotenv>=1.0
+waitress>=3.0
+duckdb>=1.5
+pandas>=2.2
+pyarrow>=17
+numpy>=2.0
+xgboost>=3.0
+# Ships the OpenMP runtime (vcomp140.dll) that xgboost needs on Windows machines without the VC++ redistributable.
+scikit-learn>=1.5
+pytest>=8

@@ -1,0 +1,16 @@
+.venv/
+notebooks/.venv/
+__pycache__/
+.pytest_cache/
+instance/
+.env
+*.tmp
+
+# FMCSA source and processed data: about 7.8 GB, with single files far above GitHub's 100 MB limit.
+# Rebuild locally from the FMCSA open-data portal (see src/v2/download_fmcsa.py).
+data/raw/
+data/processed/**/*.parquet
+
+# Canal Insurance carrier data. The GitHub repository is public, so insurer data stays local.
+validation/
+notebooks/canal_validation_2026.py

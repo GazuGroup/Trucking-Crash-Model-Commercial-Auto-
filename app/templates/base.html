@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %}{% if self.title() %} · {% endif %}Trucking Crash Risk</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('lookup.index') }}">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="28" height="28">
+      <span class="brand-name">Trucking Crash Risk</span>
+      <span class="brand-org">{{ org_name }}</span>
+    </a>
+    {% if current_user.is_authenticated %}
+    <nav class="tabs" aria-label="Main">
+      {% set endpoint = request.endpoint or '' %}
+      <a href="{{ url_for('lookup.index') }}" class="{{ 'active' if endpoint.startswith('lookup') }}">Carrier lookup</a>
+      <a href="{{ url_for('screening.index') }}" class="{{ 'active' if endpoint.startswith('screening') }}">Screen a list</a>
+      {% if current_user.is_admin %}
+      <a href="{{ url_for('admin.users') }}" class="{{ 'active' if endpoint.startswith('admin') }}">Admin</a>
+      {% endif %}
+    </nav>
+    <details class="user-menu">
+      <summary>
+        <span class="avatar" aria-hidden="true">{{ current_user.display_name[:1] | upper }}</span>
+        <span>{{ current_user.display_name }}</span>
+      </summary>
+      <div class="menu">
+        <div class="menu-meta">{{ current_user.username }} · {{ current_user.role | capitalize }}</div>
+        <a href="{{ url_for('account.password') }}">Change password</a>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Sign out</button>
+        </form>
+      </div>
+    </details>
+    {% endif %}
+  </header>
+  <div class="caveat" role="note">{{ caveat }}</div>
+
+  <main class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+      <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <span>Trucking Crash Risk V1 · 2025 FMCSA inputs · 2026 crashes recorded through {{ crashes_through.strftime('%b %d, %Y') }}</span>
+    <button type="button" class="link-button" data-open-drawer="about-drawer">About this model</button>
+  </footer>
+
+  <div class="drawer-backdrop" hidden></div>
+  <aside id="about-drawer" class="drawer" aria-label="About this model" hidden>
+    <div class="drawer-head">
+      <h2>About this model</h2>
+      <button type="button" class="icon-button" data-close-drawer aria-label="Close">&times;</button>
+    </div>
+    <div class="drawer-body prose">
+      {% include "_model_card.html" %}
+    </div>
+  </aside>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

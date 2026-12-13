@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Activity{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<section class="card">
+  <form method="get" class="filters">
+    <label>User
+      <select name="user">
+        <option value="">Everyone</option>
+        {% for name in usernames %}<option value="{{ name }}" {{ 'selected' if args.get('user') == name }}>{{ name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Action
+      <select name="action">
+        <option value="">All actions</option>
+        {% for name in actions %}<option value="{{ name }}" {{ 'selected' if args.get('action') == name }}>{{ name | replace('_', ' ') }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>From <input type="date" name="from" value="{{ args.get('from', '') }}"></label>
+    <label>To <input type="date" name="to" value="{{ args.get('to', '') }}"></label>
+    <button type="submit" class="button">Filter</button>
+    {% if args %}<a class="button" href="{{ url_for('admin.activity') }}">Clear</a>{% endif %}
+  </form>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>When</th><th>User</th><th>Action</th><th>Detail</th></tr></thead>
+      <tbody>
+        {% for entry in page.items %}
+        <tr>
+          <td class="muted small" style="white-space:nowrap">{{ entry.at | when }}</td>
+          <td>{{ entry.username or '—' }}</td>
+          <td>{{ entry.action | replace('_', ' ') }}</td>
+          <td>{{ entry.detail or '' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="table-empty">No activity matches these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-foot">
+    <span>{{ '{:,}'.format(page.total) }} entr{{ 'y' if page.total == 1 else 'ies' }}</span>
+    {% if page.pages > 1 %}
+    {% set query = args.to_dict() %}
+    <div class="pager">
+      {% if page.has_prev %}{% set _ = query.update(page=page.prev_num) %}<a class="button small" href="{{ url_for('admin.activity', **query) }}">Newer</a>{% endif %}
+      <span>Page {{ page.page }} of {{ page.pages }}</span>
+      {% if page.has_next %}{% set _ = query.update(page=page.next_num) %}<a class="button small" href="{{ url_for('admin.activity', **query) }}">Older</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

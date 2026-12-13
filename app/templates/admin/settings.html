@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Review threshold{% endblock %}
+{% block content %}
+{% include "admin/_nav.html" %}
+<div class="admin-grid">
+  <section class="card">
+    <div class="card-head">
+      <h2>How each threshold would have worked in 2026</h2>
+      <span class="muted small">422,208 carriers, crashes recorded through Nov 23, 2026</span>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Threshold</th>
+            <th class="num">Carriers flagged</th>
+            <th class="num">Share flagged</th>
+            <th class="num" title="Share of flagged carriers with a recorded 2026 crash">Crash rate, flagged</th>
+            <th class="num" title="Share of all crash-involved carriers that were flagged">Crash carriers caught</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for value, flagged, share, rate, caught in sensitivity %}
+          <tr class="{{ 'current' if (value - threshold) | abs < 0.001 }}">
+            <td class="nowrap"><strong>{{ value | pct(0) }}</strong>{% if (value - threshold) | abs < 0.001 %} <span class="chip chip-muted">current</span>{% endif %}{% if value == 0.25 %} <span class="muted small">V1 default</span>{% endif %}</td>
+            <td class="num">{{ flagged }}</td>
+            <td class="num">{{ share }}</td>
+            <td class="num">{{ rate }}</td>
+            <td class="num">{{ caught }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small" style="margin-top:.75rem">A lower threshold catches more crash-involved carriers but sends more carriers to review.
+      None of these thresholds has been optimised for underwriting cost or capacity; 2026 outcomes are provisional.</p>
+  </section>
+
+  <section class="card">
+    <h2>Review threshold</h2>
+    <p class="muted small">Carriers at or above this estimated chance get a review alert. The change applies straight away to lookups and to every list, including ones already uploaded.</p>
+    <form method="post" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Threshold
+        <select name="threshold">
+          {% for value in choices %}
+          <option value="{{ '%.2f' | format(value) }}" {{ 'selected' if (value - threshold) | abs < 0.001 }}>{{ value | pct(0) }}{{ ' (V1 default)' if value == 0.25 }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="button primary">Save threshold</button>
+    </form>
+    {% if setting %}
+    <p class="muted small" style="margin-top:.75rem">Last changed {{ setting.updated_at | when }}{% if setting.updated_by %} by {{ setting.updated_by }}{% endif %}.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

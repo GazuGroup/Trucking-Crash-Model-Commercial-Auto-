@@ -1,0 +1,11 @@
+<div class="page-head">
+  <div>
+    <h1>Admin</h1>
+    <p class="muted">Manage who can use the portal, the review threshold, and the activity log.</p>
+  </div>
+</div>
+<nav class="subnav" aria-label="Admin">
+  <a href="{{ url_for('admin.users') }}" class="{{ 'active' if request.endpoint == 'admin.users' }}">Users</a>
+  <a href="{{ url_for('admin.settings') }}" class="{{ 'active' if request.endpoint == 'admin.settings' }}">Review threshold</a>
+  <a href="{{ url_for('admin.activity') }}" class="{{ 'active' if request.endpoint == 'admin.activity' }}">Activity</a>
+</nav>
