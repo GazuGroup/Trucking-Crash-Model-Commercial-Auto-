@@ -14,3 +14,4 @@ data/processed/**/*.parquet
 # Canal Insurance carrier data. The GitHub repository is public, so insurer data stays local.
 validation/
 notebooks/canal_validation_2026.py
+notebooks/v2_small_fleet/10_canal_validation.py

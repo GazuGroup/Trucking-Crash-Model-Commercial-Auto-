@@ -1,0 +1,13 @@
+v1_table,feature,carriers_compared,exact_match_share
+training_2024_2025,insp_12m,329073,1.0
+training_2024_2025,veh_insp_12m,329073,1.0
+training_2024_2025,drv_insp_12m,329073,1.0
+training_2024_2025,veh_viol_12m,329073,1.0
+training_2024_2025,drv_viol_12m,329073,1.0
+training_2024_2025,crashes_12m,329073,1.0
+features_2025_for_2026,insp_12m,353267,1.0
+features_2025_for_2026,veh_insp_12m,353267,1.0
+features_2025_for_2026,drv_insp_12m,353267,1.0
+features_2025_for_2026,veh_viol_12m,353267,1.0
+features_2025_for_2026,drv_viol_12m,353267,1.0
+features_2025_for_2026,crashes_12m,353267,1.0

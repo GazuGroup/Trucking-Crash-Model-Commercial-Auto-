@@ -1,0 +1,2 @@
+rows,distinct_unique_id,distinct_dot_date_code,interpretation
+6664936,2658298,6664936,"unique_id is the inspection. Each violation code on that inspection is its own row. No duplicate violation rows."
