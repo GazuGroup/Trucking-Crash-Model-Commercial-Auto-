@@ -16,6 +16,7 @@ def app(tmp_path_factory):
         "WTF_CSRF_ENABLED": False,
         "SQLALCHEMY_DATABASE_URI": f"sqlite:///{(tmp / 'portal.db').as_posix()}",
         "JOBS_DIR": tmp / "jobs",
+        "DEFAULT_MODEL": "v1",
     })
     with app.app_context():
         for username, role in (("alice", "admin"), ("victor", "viewer"), ("wendy", "viewer")):

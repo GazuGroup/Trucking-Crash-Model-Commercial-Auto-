@@ -1,0 +1,36 @@
+{
+  "params": {
+    "max_depth": 5,
+    "min_child_weight": 10.0,
+    "scale_pos_weight": 1.0,
+    "eta": 0.05,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "lambda": 1.0
+  },
+  "seed": 42,
+  "full_options": {
+    "unified": 0.6943740524906952,
+    "per_band": 0.691221452021493,
+    "separate": 0.6939364393091594
+  },
+  "reduced_options": {
+    "unified": 0.775210290641457,
+    "reduced_all": 0.7760160936142352,
+    "separate": 0.7762709315178601
+  },
+  "full": {
+    "kind": "pooled",
+    "models": {
+      "all": "v2_full"
+    },
+    "source": "unified_full"
+  },
+  "reduced": {
+    "kind": "pooled",
+    "models": {
+      "all": "v2_reduced"
+    },
+    "source": "sep_reduced_uninspected"
+  }
+}

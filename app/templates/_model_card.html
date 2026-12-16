@@ -1,3 +1,27 @@
+{% if is_v2 %}
+<p class="lead">V2 ranks <strong>active 1–10 power-unit</strong> carriers by relative FMCSA crash likelihood using
+  inspection, violation, crash and census fields as of 1 January {{ prediction_year }}.</p>
+
+<h3>What it is</h3>
+<ul>
+  <li>Pooled XGBoost models: a <strong>full</strong> pathway when there was an inspection in the prior 12 months, and a
+    <strong>reduced</strong> pathway when there was not.</li>
+  <li>Categories are from <strong>risk percentile</strong> among eligible carriers: Low (0–50), Moderate (50–75),
+    Elevated (75–90), High (90–100).</li>
+  <li>{{ v2_review_rule }}</li>
+</ul>
+
+<h3>How to read a result</h3>
+<ul>
+  <li>Scores are <strong>rankings</strong> from FMCSA records, not findings of unsafe operation, crash causes, or claim probabilities.</li>
+  <li>Census power units and mileage are the latest MCS-150 filing (look-ahead for historical years).</li>
+  <li><strong>Review alert</strong> is a manual-review prompt only, not accept or decline.</li>
+</ul>
+
+<h3>Validation snapshot</h3>
+<p>On locked 2026 FMCSA outcomes (partial year through {{ crashes_through.strftime('%b %d, %Y') }}), V2 ROC-AUC was about
+  0.73 on carriers V1 can score, with much broader small-fleet coverage than V1.</p>
+{% else %}
 <p class="lead">Given a carrier's 2025 FMCSA inspection and crash history, the model estimates the chance of at least one
   <strong>recorded</strong> crash in calendar year 2026.</p>
 
@@ -36,3 +60,4 @@
   <li>Risk per truck or per mile. Larger, busier fleets are more likely to have any crash at all.</li>
   <li>Confirmed safety for carriers with no recorded crash. Records can be late, revised or missing a USDOT number.</li>
 </ul>
+{% endif %}

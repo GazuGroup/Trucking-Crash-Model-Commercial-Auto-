@@ -19,6 +19,7 @@
   --moderate: #f2b01e;
   --high: #f57c1f;
   --very-high: #d92d20;
+  --elevated: #e8590c;
   --radius: 10px;
   --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
   --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -70,6 +71,25 @@ a { color: var(--accent-strong); }
 }
 .tabs a:hover { color: var(--text); }
 .tabs a.active { color: var(--accent-strong); border-bottom-color: var(--accent); }
+
+.model-switch {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: .78rem;
+}
+.model-switch a {
+  padding: .35rem .65rem;
+  color: var(--muted);
+  text-decoration: none;
+  background: var(--surface);
+  white-space: nowrap;
+}
+.model-switch a:hover { color: var(--text); background: var(--bg); }
+.model-switch a.active { color: var(--accent-strong); background: var(--accent-soft); font-weight: 600; }
+.model-switch a.disabled { pointer-events: none; opacity: .45; }
 
 .user-menu { margin-left: auto; position: relative; }
 .user-menu summary {
@@ -232,6 +252,7 @@ input:focus, select:focus, textarea:focus, .button:focus-visible {
 .chip-moderate { background: #fef6e0; color: #92600a; }
 .chip-high { background: #fff0e3; color: #b54708; }
 .chip-very-high { background: #fde8e7; color: #b42318; }
+.chip-elevated { background: #fff0e3; color: #c2410c; }
 .chip-alert { background: #fde8e7; color: #b42318; }
 .chip-none { background: #f2f4f7; color: #475467; }
 .chip-muted { background: #f2f4f7; color: #475467; }
@@ -345,6 +366,10 @@ form.busy .busy-note { display: inline; }
 .bg-moderate { background: var(--moderate); }
 .bg-high { background: var(--high); }
 .bg-very-high { background: var(--very-high); }
+.bg-elevated { background: var(--elevated); }
+
+.score-row-v2 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pathway-badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .75rem; }
 .toolbar input[type=search] { flex: 1; min-width: 220px; }

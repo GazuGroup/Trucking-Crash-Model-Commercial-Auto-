@@ -15,6 +15,12 @@
       <span class="brand-org">{{ org_name }}</span>
     </a>
     {% if current_user.is_authenticated %}
+  {% set next_path = request.full_path if request.query_string else request.path %}
+  {% if next_path.endswith('?') %}{% set next_path = next_path[:-1] %}{% endif %}
+    <nav class="model-switch" aria-label="Scoring model">
+      <a href="{{ url_for('lookup.set_portal_model', mode='v1', next=next_path) }}" class="{{ 'active' if portal_model == 'v1' }}">V1 · inspected cohort</a>
+      <a href="{{ url_for('lookup.set_portal_model', mode='v2', next=next_path) }}" class="{{ 'active' if portal_model == 'v2' }}{{ ' disabled' if not v2_available }}">V2 · small fleet</a>
+    </nav>
     <nav class="tabs" aria-label="Main">
       {% set endpoint = request.endpoint or '' %}
       <a href="{{ url_for('lookup.index') }}" class="{{ 'active' if endpoint.startswith('lookup') }}">Carrier lookup</a>
@@ -51,7 +57,11 @@
   </main>
 
   <footer class="footer">
+    {% if is_v2 %}
+    <span>Trucking Crash Risk V2 small-fleet · 12-month FMCSA inputs · percentile vs eligible population · 2026 crashes through {{ crashes_through.strftime('%b %d, %Y') }}</span>
+    {% else %}
     <span>Trucking Crash Risk V1 · 2025 FMCSA inputs · 2026 crashes recorded through {{ crashes_through.strftime('%b %d, %Y') }}</span>
+    {% endif %}
     <button type="button" class="link-button" data-open-drawer="about-drawer">About this model</button>
   </footer>
 

@@ -5,7 +5,7 @@
   <div>
     <a href="{{ url_for('screening.index') }}" class="small">&larr; Screen a list</a>
     <h1 style="margin-top:.35rem">{{ job.name }}</h1>
-    <p class="muted small">Scored {{ job.created_at | when }}{% if job.user_id != current_user.id %} by {{ job.user.username }}{% endif %} · review threshold {{ threshold | pct(0) }}</p>
+    <p class="muted small">Scored {{ job.created_at | when }}{% if job.user_id != current_user.id %} by {{ job.user.username }}{% endif %} · model {{ job.model | upper }}{% if job.model == 'v1' %} · review threshold {{ threshold | pct(0) }}{% else %} · {{ v2_review_rule }}{% endif %}</p>
   </div>
   <a href="{{ url_for('screening.export', job_id=job.id) }}" class="button primary">Export CSV</a>
 </div>
@@ -51,7 +51,8 @@
 
 <section class="card" id="results"
          data-rows-url="{{ url_for('screening.rows', job_id=job.id) }}"
-         data-panel-url="{{ url_for('lookup.panel', dot_id=0) }}">
+         data-panel-url="{{ url_for('lookup.panel', dot_id=0) }}"
+         data-v2="{{ '1' if job.model == 'v2' else '0' }}">
   <div class="toolbar">
     <input type="search" id="search" placeholder="Search USDOT or carrier name" aria-label="Search">
     <select id="category-filter" aria-label="Risk category">
@@ -73,9 +74,10 @@
           <th><button type="button" data-sort="legal_name">Carrier</button></th>
           <th><button type="button" data-sort="phy_state">State</button></th>
           <th class="num"><button type="button" data-sort="probability" data-dir="desc">Estimated chance</button></th>
+          {% if job.model == 'v2' %}<th class="num"><button type="button" data-sort="percentile" data-dir="desc">Percentile</button></th>{% endif %}
           <th>Category</th>
           <th>Review alert</th>
-          <th>Top driver</th>
+          <th>{% if job.model == 'v2' %}Top factor{% else %}Top driver{% endif %}</th>
           <th class="num"><button type="button" data-sort="crashes_2026_ytd">2026 crashes so far</button></th>
         </tr>
       </thead>

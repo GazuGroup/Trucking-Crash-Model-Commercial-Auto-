@@ -1,0 +1,99 @@
+{% from "_driver_macros.html" import driver_row %}
+{% set census = detail.census %}
+<section class="card">
+  <div class="carrier-head">
+    <div>
+      <h2 class="carrier-name">{{ census.legal_name if census else 'Carrier not in census extract' }}</h2>
+      <div class="carrier-meta">
+        <span>USDOT {{ detail.dot_id }}</span>
+        {% if census %}
+          {% if census.dba_name %}<span>DBA {{ census.dba_name }}</span>{% endif %}
+          {% if census.phy_city or census.phy_state %}<span>{{ [census.phy_city | title if census.phy_city, census.phy_state] | select | join(', ') }}</span>{% endif %}
+          <span>{{ census.status_label }}</span>
+        {% endif %}
+        {% if detail.fleet_size_band %}<span class="chip chip-muted">{{ detail.fleet_size_band }} PU band</span>{% endif %}
+      </div>
+    </div>
+    {% if detail.fleet_size or census and census.power_units %}
+    <div class="census-note">
+      {{ detail.fleet_size or census.power_units or '—' }} power unit{{ '' if (detail.fleet_size or census.power_units) == '1' else 's' }}<br>
+      <span class="muted small">Census filing (look-ahead for historical scoring)</span>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if detail.scored %}
+  <div class="score-row score-row-v2">
+    <div class="score-tile">
+      <div class="label">Estimated chance of a recorded crash in {{ prediction_year }}</div>
+      <div class="value">{{ detail.probability | prob }}</div>
+    </div>
+    <div class="score-tile">
+      <div class="label">Risk percentile</div>
+      <div class="value">{{ detail.percentile | percentile }}</div>
+      <div class="hint">vs eligible small-fleet population</div>
+    </div>
+    <div class="score-tile">
+      <div class="label">Risk category</div>
+      <div class="value"><span class="chip chip-{{ detail.category | lower }}">{{ detail.category }}</span></div>
+    </div>
+    <div class="score-tile {{ 'tile-alert' if detail.alert }}">
+      <div class="label">Review alert</div>
+      <div class="value">{{ 'Review' if detail.alert else 'No alert' }}</div>
+      <div class="hint">Top 10% of eligible population</div>
+    </div>
+  </div>
+  <div class="pathway-badges">
+    <span class="chip chip-muted">Pathway: {{ detail.scoring_method }}</span>
+    <span class="chip chip-muted">Data: {{ detail.data_sufficiency | replace('_', ' ') }}</span>
+  </div>
+  {% endif %}
+</section>
+
+{% if detail.scored %}
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>What raised this estimate</h2></div>
+    <div class="driver-scale"><span></span><div><span>&larr; lowers</span><span>raises &rarr;</span></div></div>
+    <div class="drivers">
+      {% for d in detail.drivers %}{{ driver_row(d) }}{% endfor %}
+    </div>
+    <p class="muted small" style="margin-top:.9rem">Top features with the largest positive contribution to this carrier's score.
+      They rank relative crash likelihood from FMCSA records, not causes of crashes or claim probability.</p>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>12-month safety snapshot</h2><span class="muted small">model inputs</span></div>
+    <dl class="facts">
+      {% for label, value in detail.record %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}
+    </dl>
+  </section>
+</div>
+
+<section class="card">
+  <div class="ytd">
+    <div class="count">{{ detail.crashes_2026_ytd }}</div>
+    <div>
+      <h2 style="margin:0">Recorded crashes in 2026 so far</h2>
+      <div class="muted small">
+        {% if detail.crashes_2026_ytd == 0 %}No linked crash currently recorded in the downloaded 2026 YTD extract
+        {%- else %}Linked FMCSA crash records in the downloaded 2026 YTD extract{% endif %}
+        (through {{ crashes_through.strftime('%b %d, %Y') }}). Not used by the model.
+      </div>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="card not-scored">
+  {% if detail.scoring_status == 'out_of_scope' %}
+  <h2>Not scored: outside V2 cohort</h2>
+  <p>V2 covers active carriers with 1–10 power units. This carrier is outside that cohort, so there is no small-fleet estimate.</p>
+  {% elif detail.scoring_status == 'insufficient_data' %}
+  <h2>Not scored: insufficient data</h2>
+  <p>There is no census record, power units or registration date are missing, or the carrier is too new with no inspection or crash on record.</p>
+  {% else %}
+  <h2>Not scored</h2>
+  <p>This carrier could not be scored under V2 rules.</p>
+  {% endif %}
+  <p class="muted small" style="margin:0">Review FMCSA records directly. This is not evidence of low or high risk.</p>
+</section>
+{% endif %}

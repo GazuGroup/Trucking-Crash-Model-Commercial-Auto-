@@ -4,7 +4,7 @@
 {% if not query %}
 <section class="search-hero">
   <h1>Look up a carrier</h1>
-  <p class="muted">Enter a USDOT number to see the estimated chance of a recorded crash in 2026, what drove it, and the carrier's 2025 safety record.</p>
+  <p class="muted">{% if is_v2 %}Enter a USDOT number for a V2 small-fleet score (1–10 power units): percentile, category, and what raised the estimate.{% else %}Enter a USDOT number to see the estimated chance of a recorded crash in 2026, what drove it, and the carrier's 2025 safety record.{% endif %}</p>
   <form method="get" class="search-bar" role="search">
     <input name="dot" inputmode="numeric" placeholder="USDOT number, e.g. 2909719" aria-label="USDOT number" autofocus required>
     <button type="submit" class="button primary">Look up</button>

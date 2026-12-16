@@ -3,6 +3,8 @@
   const root = document.getElementById("results");
   if (!root) return;
 
+  const isV2 = root.dataset.v2 === "1";
+  const colCount = isV2 ? 9 : 8;
   const state = { page: 1, per_page: 25, sort: "probability", dir: "desc", q: "", category: "", alert: "" };
   const tbody = root.querySelector("tbody");
   const search = document.getElementById("search");
@@ -29,16 +31,22 @@
   function renderRow(row) {
     const name = el("td", { class: "name-cell" }, [el("div", { class: "name", text: row.legal_name || "Not in census extract" })]);
     if (row.dba_name) name.append(el("div", { class: "sub", text: `DBA ${row.dba_name}` }));
-    const tr = el("tr", { class: "clickable", tabindex: "0", "data-dot": row.dot_id }, [
+    const cells = [
       el("td", { text: row.dot_id }),
       name,
       el("td", { text: row.phy_state || "—" }),
       el("td", { class: "num", text: `${(Math.floor(row.probability * 1000) / 10).toFixed(1)}%` }),
+    ];
+    if (isV2) {
+      cells.push(el("td", { class: "num", text: row.percentile != null ? Number(row.percentile).toFixed(1) : "—" }));
+    }
+    cells.push(
       el("td", {}, [el("span", { class: `chip chip-${slug(row.category)}`, text: row.category })]),
       el("td", {}, [el("span", { class: `chip ${row.alert ? "chip-alert" : "chip-none"}`, text: row.alert ? "Review" : "No" })]),
       el("td", { class: "driver-cell", text: row.top_driver }),
-      el("td", { class: "num", text: row.crashes_2026_ytd ?? 0 }),
-    ]);
+      el("td", { class: "num", text: row.crashes_2026_ytd ?? 0 })
+    );
+  const tr = el("tr", { class: "clickable", tabindex: "0", "data-dot": row.dot_id }, cells);
     return tr;
   }
 
@@ -61,7 +69,7 @@
     const response = await fetch(`${root.dataset.rowsUrl}?${params}`, { headers: { Accept: "application/json" } });
     if (id !== request) return;
     if (!response.ok) {
-      tbody.replaceChildren(el("tr", {}, [el("td", { colspan: 8, class: "table-empty", text: "Could not load results. Refresh the page or sign in again." })]));
+      tbody.replaceChildren(el("tr", {}, [el("td", { colspan: colCount, class: "table-empty", text: "Could not load results. Refresh the page or sign in again." })]));
       return;
     }
     const data = await response.json();
@@ -69,7 +77,7 @@
     tbody.replaceChildren(
       ...(data.rows.length
         ? data.rows.map(renderRow)
-        : [el("tr", {}, [el("td", { colspan: 8, class: "table-empty", text: "No carriers match these filters." })])])
+        : [el("tr", {}, [el("td", { colspan: colCount, class: "table-empty", text: "No carriers match these filters." })])])
     );
     const first = data.total ? (data.page - 1) * data.per_page + 1 : 0;
     const last = Math.min(data.page * data.per_page, data.total);
@@ -88,7 +96,7 @@
   root.querySelectorAll("th button[data-sort]").forEach((button) =>
     button.addEventListener("click", () => {
       const sort = button.dataset.sort;
-      const dir = state.sort === sort ? (state.dir === "desc" ? "asc" : "desc") : sort === "probability" || sort === "crashes_2026_ytd" ? "desc" : "asc";
+      const dir = state.sort === sort ? (state.dir === "desc" ? "asc" : "desc") : sort === "probability" || sort === "percentile" || sort === "crashes_2026_ytd" ? "desc" : "asc";
       update({ sort, dir });
     })
   );

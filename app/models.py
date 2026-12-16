@@ -58,6 +58,7 @@ class ScreeningJob(db.Model):
     not_scored_rows = db.Column(db.Integer, nullable=False, default=0)
     invalid_rows = db.Column(db.Integer, nullable=False, default=0)
     duplicate_rows = db.Column(db.Integer, nullable=False, default=0)
+    model = db.Column(db.String(8), nullable=False, default="v1")
 
     user = db.relationship("User")
 

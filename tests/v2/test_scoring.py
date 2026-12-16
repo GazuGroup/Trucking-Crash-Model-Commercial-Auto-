@@ -48,6 +48,16 @@ def test_sufficiency_labels():
                                              "insufficient"]
 
 
+def test_score_batch_accepts_dotnr_column(tmp_path):
+    table = pd.DataFrame({"DOTNr": [368297, 999999999]})
+    path = tmp_path / "dots.xlsx"
+    table.to_excel(path, index=False)
+    if not (MODELS_READY and DATA_READY):
+        pytest.skip("V2 models or FMCSA data not present")
+    out = scoring.score_batch(path, 2026, explain=False)
+    assert list(out["usdot_number"]) == [368297, 999999999]
+
+
 @pytest.mark.skipif(not (MODELS_READY and DATA_READY), reason="V2 models or FMCSA data not present")
 class TestEndToEnd:
     DOTS = [368297, 357283, 809244, 999999999]  # small fleets, an 11+ fleet, an unknown USDOT

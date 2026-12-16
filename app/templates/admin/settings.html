@@ -37,8 +37,9 @@
   </section>
 
   <section class="card">
-    <h2>Review threshold</h2>
-    <p class="muted small">Carriers at or above this estimated chance get a review alert. The change applies straight away to lookups and to every list, including ones already uploaded.</p>
+    <h2>Review threshold <span class="chip chip-muted">V1 only</span></h2>
+    <p class="muted small">Applies to the <strong>V1 · inspected cohort</strong> model. V2 uses a frozen rule: {{ v2_review_rule }}</p>
+    <p class="muted small">For V1, carriers at or above this estimated chance get a review alert. The change applies straight away to lookups and lists run under V1, including ones already uploaded.</p>
     <form method="post" class="form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label>Threshold

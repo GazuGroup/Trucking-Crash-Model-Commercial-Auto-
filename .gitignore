@@ -15,3 +15,4 @@ data/processed/**/*.parquet
 validation/
 notebooks/canal_validation_2026.py
 notebooks/v2_small_fleet/10_canal_validation.py
+notebooks/v2_small_fleet/11_plateau_validation.py

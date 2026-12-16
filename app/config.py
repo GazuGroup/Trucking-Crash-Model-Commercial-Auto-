@@ -22,6 +22,7 @@ def _secret_key(instance_dir):
 
 class Config:
     def __init__(self):
+        self.BASE_DIR = BASE_DIR
         self.INSTANCE_DIR = _path("PORTAL_INSTANCE_DIR", BASE_DIR / "instance")
         self.DATA_DIR = _path("PORTAL_DATA_DIR", BASE_DIR / "data" / "processed")
         self.MODEL_DIR = _path("PORTAL_MODEL_DIR", BASE_DIR / "models")
@@ -42,3 +43,10 @@ class Config:
         self.MAX_UPLOAD_ROWS = 250_000
         self.WTF_CSRF_TIME_LIMIT = None
         self.BUILD_CACHE_ON_START = True
+
+        self.V2_DATA_DIR = _path("PORTAL_V2_DATA_DIR", BASE_DIR / "data" / "processed" / "v2")
+        self.V2_MODEL_DIR = _path("PORTAL_V2_MODEL_DIR", BASE_DIR / "models" / "v2")
+        self.PREDICTION_YEAR = int(os.environ.get("PORTAL_PREDICTION_YEAR", "2026"))
+        self.V2_SCORES_PATH = self.V2_DATA_DIR / f"scores_{self.PREDICTION_YEAR}.parquet"
+        default_model = os.environ.get("PORTAL_DEFAULT_MODEL", "v2").strip().lower()
+        self.DEFAULT_MODEL = default_model if default_model in ("v1", "v2") else "v2"

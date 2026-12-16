@@ -83,7 +83,7 @@ for method in ("full", "reduced"):
 # %%
 examples = (scores[scores["scoring_status"] == "scored"]
             .groupby(["scoring_method", "risk_category"], group_keys=False)
-            .apply(lambda g: g.sample(1, random_state=7)))
+            .sample(1, random_state=7))
 examples.to_csv(RESULTS / "09_example_outputs.csv", index=False)
 with pd.option_context("display.max_colwidth", 160, "display.width", 250):
     print(examples[["fleet_size_band", "crash_probability", "risk_percentile", "risk_category",

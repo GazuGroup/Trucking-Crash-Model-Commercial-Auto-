@@ -11,6 +11,7 @@ from .extensions import csrf, db, login_manager
 from .models import MIN_PASSWORD_LENGTH, ROLES, User, audit, get_threshold
 
 CAVEAT = "Experimental FMCSA crash-occurrence model — not for live underwriting or pricing."
+V2_REVIEW_RULE = "Review alert when risk percentile is in the top 10% of the eligible small-fleet population (percentile at or above 90)."
 
 
 def create_app(overrides=None):
@@ -41,14 +42,27 @@ def create_app(overrides=None):
 
     @app.context_processor
     def portal_context():
+        from flask import has_request_context
+
+        from .model_mode import get_model
         from .services import services
 
-        return {
+        portal_model = get_model() if has_request_context() else app.config["DEFAULT_MODEL"]
+        loaded = services()
+        ctx = {
             "org_name": app.config["ORG_NAME"],
             "caveat": CAVEAT,
-            "crashes_through": services().data.crashes_through,
+            "crashes_through": loaded.data.crashes_through,
             "threshold": get_threshold(),
+            "portal_model": portal_model,
+            "is_v2": portal_model == "v2",
+            "v2_review_rule": V2_REVIEW_RULE,
+            "v2_available": loaded.v2 is not None,
+            "prediction_year": app.config["PREDICTION_YEAR"],
         }
+        if loaded.v2 is not None:
+            ctx["v2_scores_through"] = loaded.v2.scores_date
+        return ctx
 
     @app.template_filter("pct")
     def pct(value, digits=1):
@@ -62,6 +76,10 @@ def create_app(overrides=None):
     @app.template_filter("num")
     def num(value):
         return "—" if value is None else f"{int(round(value)):,}"
+
+    @app.template_filter("percentile")
+    def percentile(value):
+        return "—" if value is None else f"{float(value):.1f}"
 
     @app.template_filter("when")
     def when(value):
@@ -83,6 +101,13 @@ def create_app(overrides=None):
 
     with app.app_context():
         db.create_all()
+        from sqlalchemy import inspect, text
+
+        if "screening_job" in inspect(db.engine).get_table_names():
+            names = {column["name"] for column in inspect(db.engine).get_columns("screening_job")}
+            if "model" not in names:
+                db.session.execute(text("ALTER TABLE screening_job ADD COLUMN model VARCHAR(8) NOT NULL DEFAULT 'v1'"))
+                db.session.commit()
 
     register_cli(app)
     return app

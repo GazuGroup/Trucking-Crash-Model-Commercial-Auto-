@@ -1,0 +1,9 @@
+{% macro driver_row(d) -%}
+<div class="driver" title="{{ d.label }}{% if d.contribution is defined %}: contribution {{ '%+.3f' | format(d.contribution) }}{% endif %}">
+  <div class="driver-text">{{ d.text }}<span class="dir {{ d.direction }}">{{ d.direction | capitalize }} the estimate</span></div>
+  <div class="driver-bar" aria-hidden="true">
+    <div class="half left">{% if d.direction == 'lowers' %}<div class="fill" style="width: {{ d.width }}%"></div>{% endif %}</div>
+    <div class="half right">{% if d.direction == 'raises' %}<div class="fill" style="width: {{ d.width }}%"></div>{% endif %}</div>
+  </div>
+</div>
+{%- endmacro %}

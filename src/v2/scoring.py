@@ -229,8 +229,8 @@ def score_batch(path_or_list, prediction_year=DEFAULT_YEAR, explain=True):
     if isinstance(path_or_list, (str, bytes)) or hasattr(path_or_list, "suffix"):
         path = str(path_or_list)
         table = pd.read_excel(path) if path.lower().endswith((".xlsx", ".xls")) else pd.read_csv(path)
-        col = next(c for c in table.columns if c.lower().replace(" ", "_") in
-                   ("usdot", "usdot_number", "dot_number", "dot_id", "dot", "usdot_no"))
+        aliases = ("usdot", "usdot_number", "dot_number", "dot_id", "dot", "usdot_no", "dotnr")
+        col = next(c for c in table.columns if c.lower().replace(" ", "_") in aliases)
         dots = pd.to_numeric(table[col], errors="coerce").dropna().astype("int64").tolist()
     else:
         dots = [int(d) for d in path_or_list]

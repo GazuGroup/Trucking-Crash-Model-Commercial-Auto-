@@ -1,0 +1,37 @@
+{
+  "frozen_at": "2026-12-13T05:53:04+00:00",
+  "review_rule": "review_flag = risk_percentile >= 90 (top 10% of the eligible scoring population)",
+  "default_review_share": 0.1,
+  "risk_categories": {
+    "Low": [
+      0,
+      50
+    ],
+    "Moderate": [
+      50,
+      75
+    ],
+    "Elevated": [
+      75,
+      90
+    ],
+    "High": [
+      90,
+      100
+    ]
+  },
+  "percentile_reference": "eligible small-fleet population of the prediction year",
+  "dev_holdout_probability_cutoffs": {
+    "top_5pct": 0.10073788464069366,
+    "top_10pct": 0.06009676307439804,
+    "top_15pct": 0.0434236004948616,
+    "top_20pct": 0.03327407315373421
+  },
+  "model_sha256": {
+    "v2_full.json": "95463e55303836762e7c0ea01c21332bf484102a58f87fd528f6ba6466dd7e97",
+    "v2_poisson_challenger.json": "d93d3127ace1300b3fe0ed9b7a30ddb76538949f25e3d863136659d580973c9a",
+    "v2_reduced.json": "1e8b0b76ea0053d85fd5e601251946066455c22ff8efe733eeff2e8ec86da381",
+    "selection.json": "caf0b3e92439bb5f94484de3ab936b7988e9659b322736fae874c725221a2fa3",
+    "feature_priors.json": "3a552eaa7f095278078754d608b553d757022362226f9bdd3e18714c941059f1"
+  }
+}
